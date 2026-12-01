@@ -1,0 +1,12 @@
+# Never commit private keys or key material
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs / local junk
+*.log
+.DS_Store
