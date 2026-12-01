@@ -138,6 +138,7 @@ def handle_client(conn: socket.socket, addr, records, private_key, public_key):
 
 
 def main():
+    """Load keys and records, then serve each client connection on its own thread."""
     parser = argparse.ArgumentParser(description="Authoritative signed-DNS server")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=5353)
@@ -156,6 +157,7 @@ def main():
     log(f"Public key available at {KEY_PREFIX}_public.pem")
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
+        # Allow quick restarts without waiting for the port to leave TIME_WAIT.
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         srv.bind((args.host, args.port))
         srv.listen(16)
@@ -163,6 +165,7 @@ def main():
         try:
             while True:
                 conn, addr = srv.accept()
+                # Daemon threads so a stuck client cannot block Ctrl+C shutdown.
                 t = threading.Thread(
                     target=handle_client,
                     args=(conn, addr, records, private_key, public_key),
